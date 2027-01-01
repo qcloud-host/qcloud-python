@@ -67,7 +67,6 @@ class GenerationBilling(BaseModel):
     mode: Literal["metered"]
     status: Literal["pending", "settled", "review"]
     currency: Literal["USD"]
-    markup_multiplier: float
     cost_usd: float | None
     model_config = {"extra": "allow"}
 

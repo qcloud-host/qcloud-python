@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import Field, field_validator, model_validator
 
 from .._uuid import normalize_uuid
-from .serverless import _PublicModel, QueueProfile, profile_id
+from .serverless import _PublicModel, model_identity, profile_id
 
 
 def runtime_uuid(value: str, field: str) -> str:
@@ -106,7 +106,7 @@ class QueueRuntimeEndpoint(_PublicModel):
         return runtime_uuid(value, "resource ID")
 
     _profile = field_validator("profile_id")(profile_id)
-    _model = field_validator("model")(QueueProfile._model)
+    _model = field_validator("model")(model_identity)
     _created = field_validator("created_at")(timestamp)
 
     @field_validator("deleted_at")

@@ -11,13 +11,12 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel
-
+from pydantic import BaseModel, Field
 from qcloud_ai import APIConnectionError, APIError, AsyncQCloud, RateLimitError
 
 MODEL = os.environ.get("QCLOUD_MODEL", "")
@@ -38,7 +37,7 @@ app = FastAPI(lifespan=lifespan)
 
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(min_length=1, max_length=65536, pattern=r"\S")
 
 
 @app.exception_handler(APIError)
@@ -58,6 +57,8 @@ async def qcloud_unreachable(_: Request, error: APIConnectionError) -> JSONRespo
 
 @app.post("/chat")
 async def chat(body: ChatRequest, request: Request) -> dict:
+    if not MODEL:
+        raise HTTPException(503, "QCLOUD_MODEL is not set")
     client: AsyncQCloud = request.app.state.qcloud
     reply = await client.chat.completions.create(
         model=MODEL, messages=[{"role": "user", "content": body.message}]
@@ -68,7 +69,7 @@ async def chat(body: ChatRequest, request: Request) -> dict:
 @app.post("/chat/stream")
 async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
     if not MODEL:
-        raise HTTPException(500, "QCLOUD_MODEL is not set")
+        raise HTTPException(503, "QCLOUD_MODEL is not set")
     client: AsyncQCloud = request.app.state.qcloud
     # Open the upstream stream before responding so HTTP errors map to statuses.
     stream = await client.chat.completions.create(

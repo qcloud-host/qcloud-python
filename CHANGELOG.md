@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Discover managed HTTP profiles, save and retrieve deployment drafts, and submit actions with explicit price limits.
+- Validate service example inputs before dispatch. Keep the service's model choice on the server.
+- Share a Pydantic model identity validator across queue endpoints and drafts. Accept public generation billing without an internal multiplier.
+
 ## 0.4.0
 
 - Per-request timeout and retry controls for sync/async inference and model catalog calls.

@@ -10,6 +10,7 @@ from .._base_client import AsyncHTTPClient, SyncHTTPClient
 from .._exceptions import APIResponseValidationError, QCloudAIError
 from .._uuid import normalize_uuid
 from ..types.serverless import QueueCatalog, QueueDeployment, QueueDeploymentList, draft_name, trim_name, profile_id as check_profile
+from .deployments import ManagedDeployments, AsyncManagedDeployments
 from .queue_runtime import ServerlessQueueRuntime, AsyncServerlessQueueRuntime
 
 _PREFIX = "/serverless/queue"
@@ -117,8 +118,10 @@ class AsyncServerlessQueue:
 class Serverless:
     def __init__(self, client: SyncHTTPClient) -> None:
         self.queue = ServerlessQueue(client)
+        self.deployments = ManagedDeployments(client)
 
 
 class AsyncServerless:
     def __init__(self, client: AsyncHTTPClient) -> None:
         self.queue = AsyncServerlessQueue(client)
+        self.deployments = AsyncManagedDeployments(client)

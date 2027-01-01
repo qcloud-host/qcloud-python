@@ -457,6 +457,44 @@ from catalog presence.
 
 Model availability and features are determined by the QCloud catalog and upstream provider. Use the QCloud model ID, which may differ from the provider's public model ID. The backend also supports `/messages` with Anthropic version `2023-06-01` for compatible text, image, and tool requests. This QCloud SDK has no `messages` resource; use the official Anthropic client with `base_url="https://platform.qcloud.host/api"` (it appends `/v1/messages`) and your QCloud key. Beta features and exact token counting are rejected, so this does not promise full Claude Code compatibility. This library is maintained by QCloud and is not an OpenAI or Anthropic product.
 
+## Managed HTTP deployments (unreleased)
+
+Use a build of this checkout. The published 0.4.0 artifacts predate this namespace.
+Set a scoped server-side key in `QCLOUD_API_KEY`. Read profiles with `serverless:read`.
+Choose the exact profile model name in `QCLOUD_MODEL` and persist a new UUID in
+`QCLOUD_DRAFT_UUID` before the first attempt. Saving a draft requires `serverless:manage`
+and starts no worker. An empty profile list means the operator has no configured profiles.
+
+```python
+import os
+from qcloud_ai import QCloud
+
+with QCloud(max_retries=0) as client:
+    deployments = client.serverless.deployments
+    catalog = deployments.catalog()
+    profile = next((p for p in catalog.profiles if p.model == os.environ["QCLOUD_MODEL"]), None)
+    if not profile:
+        raise RuntimeError("No matching approved profile")
+    draft = deployments.create(
+        name="support-text", profile_id=profile.id,
+        client_request_id=os.environ["QCLOUD_DRAFT_UUID"],
+    )
+    print(draft.id, draft.status, draft.cost_per_hour, catalog.runtime_available)
+```
+
+Use `deployments.list()` for the latest 200 records and `deployments.retrieve(id)` for current
+status. Use `deployments.action` with a separate persisted `client_request_id` for each
+operation. Reuse an ID only for the same intent after an interrupted response.
+The actions `queue` and `resume` require an enabled runtime and explicit approved
+`max_total_hourly_cost` and `max_storage_hourly_cost` in USD. Queuing may incur charges.
+The actions `pause` and `delete` request cleanup. Wait for confirmation before assuming
+billing has stopped.
+
+For inference, use a second client with the deployment's `endpoint_url` as its full
+base URL, zero automatic retries, a key with `serverless:invoke`, and the deployment's
+`model_name`. A 503 with code `cold_start` signals a wake request. Respect `Retry-After`.
+Never replay an interrupted generation automatically.
+
 ## Serverless queue drafts
 
 `client.serverless.queue.deployments` saves planning records. A draft creates no endpoint, worker, billing account or charge. The catalog may be empty until an operator publishes reviewed profiles; `runtime_available` remains `False`, and `pricing=None` means unknown, never free.
