@@ -80,7 +80,7 @@ def socket_server():
                     data = {"object": "generation.session", "id": id, "model": "qcloud/fixture", "transport": "websocket", "status": "closed",
                             "created_at": "now", "updated_at": "now", "connected_at": None, "completed_at": None, "deadline_at": None,
                             "expires_at": "later", "max_duration_seconds": 30, "close_requested": True, "error": None,
-                            "billing": {"mode": "metered", "status": "pending", "currency": "USD", "markup_multiplier": 1.2, "cost_usd": None}, "license": None}
+                            "billing": {"mode": "metered", "status": "pending", "currency": "USD", "cost_usd": None}, "license": None}
                 body = json.dumps({"data": data} if status < 400 else {"error": {"message": "fixture close failed"}}).encode()
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")

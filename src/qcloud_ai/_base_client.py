@@ -20,7 +20,7 @@ from ._exceptions import (
 DEFAULT_BASE_URL = "https://platform.qcloud.host/api/v1"
 DEFAULT_TIMEOUT = 600.0
 DEFAULT_MAX_RETRIES = 2
-SDK_VERSION = "0.4.0"
+SDK_VERSION = "0.5.0"
 
 
 # Failures raised while a connection is being established. The request bytes

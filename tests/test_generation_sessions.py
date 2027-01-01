@@ -209,7 +209,6 @@ def session_server():
                 "mode": "metered",
                 "status": "pending",
                 "currency": "USD",
-                "markup_multiplier": 2,
                 "cost_usd": None,
             },
         }

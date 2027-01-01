@@ -457,9 +457,9 @@ from catalog presence.
 
 Model availability and features are determined by the QCloud catalog and upstream provider. Use the QCloud model ID, which may differ from the provider's public model ID. The backend also supports `/messages` with Anthropic version `2023-06-01` for compatible text, image, and tool requests. This QCloud SDK has no `messages` resource; use the official Anthropic client with `base_url="https://platform.qcloud.host/api"` (it appends `/v1/messages`) and your QCloud key. Beta features and exact token counting are rejected, so this does not promise full Claude Code compatibility. This library is maintained by QCloud and is not an OpenAI or Anthropic product.
 
-## Managed HTTP deployments (unreleased)
+## Managed HTTP deployments
 
-Use a build of this checkout. The published 0.4.0 artifacts predate this namespace.
+This namespace requires SDK version 0.5.0 or later.
 Set a scoped server-side key in `QCLOUD_API_KEY`. Read profiles with `serverless:read`.
 Choose the exact profile model name in `QCLOUD_MODEL` and persist a new UUID in
 `QCLOUD_DRAFT_UUID` before the first attempt. Saving a draft requires `serverless:manage`

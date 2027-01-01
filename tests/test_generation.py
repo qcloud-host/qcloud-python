@@ -51,7 +51,6 @@ BILLING = {
     "mode": "metered",
     "status": "settled",
     "currency": "USD",
-    "markup_multiplier": 2,
     "cost_usd": 0.012,
 }
 

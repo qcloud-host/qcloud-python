@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - Discover managed HTTP profiles, save and retrieve deployment drafts, and submit actions with explicit price limits.
 - Validate service example inputs before dispatch. Keep the service's model choice on the server.
